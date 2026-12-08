@@ -1,0 +1,48 @@
+@startuml
+hide circles
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+
+entity "pelanggan" as pelanggan {
+  * id : bigint <<PK>>
+  --
+  * kode_pelanggan : varchar(20) <<UNIQUE>>
+  * nama_pelanggan : varchar(255)
+  created_at : timestamp
+  updated_at : timestamp
+}
+
+entity "menu" as menu {
+  * id : bigint <<PK>>
+  --
+  * kode_menu : varchar(20) <<UNIQUE>>
+  * nama_menu : varchar(255)
+  * kategori : varchar(255)
+  * harga : int unsigned
+  * stok : int unsigned
+  created_at : timestamp
+  updated_at : timestamp
+}
+
+entity "pesanan" as pesanan {
+  * id : bigint <<PK>>
+  --
+  * id_pelanggan : bigint <<FK>>
+  * id_menu : bigint <<FK>>
+  * jumlah : int unsigned
+  * total_harga : int unsigned
+  * tanggal_pesan : date
+  * status : varchar(255)
+  created_at : timestamp
+  updated_at : timestamp
+}
+
+pelanggan ||--o{ pesanan : "melakukan"
+menu ||--o{ pesanan : "dipesan dalam"
+
+note bottom of pesanan
+  kategori menu: kopi, non-kopi, makanan
+  status pesanan: diproses, selesai, dibatalkan
+  FK id_pelanggan dan id_menu: ON DELETE CASCADE
+end note
+@enduml
