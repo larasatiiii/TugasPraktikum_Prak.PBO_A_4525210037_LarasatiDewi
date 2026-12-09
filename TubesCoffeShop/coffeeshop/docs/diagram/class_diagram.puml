@@ -1,0 +1,101 @@
+@startuml
+title Class Diagram - Coffee Shop
+skinparam classAttributeIconSize 0
+skinparam nodesep 40
+skinparam ranksep 50
+
+' ---------- Induk ----------
+abstract class Controller
+abstract class Model
+
+' ---------- Model ----------
+class Pelanggan {
+  -id: int
+  -kode_pelanggan: string
+  -nama_pelanggan: string
+  +pesanan()
+}
+
+class Menu {
+  -id: int
+  -kode_menu: string
+  -nama_menu: string
+  -kategori: string
+  -harga: int
+  -stok: int
+  +pesanan()
+}
+
+class Pesanan {
+  -id: int
+  -id_pelanggan: int
+  -id_menu: int
+  -jumlah: int
+  -total_harga: int
+  -tanggal_pesan: date
+  -status: StatusPesanan
+  +pelanggan()
+  +menu()
+}
+
+' ---------- Controller ----------
+class PelangganController {
+  +index()
+  +store()
+  +update()
+  +destroy()
+}
+
+class MenuController {
+  +index()
+  +store()
+  +update()
+  +destroy()
+}
+
+class PesananController {
+  +index()
+  +store()
+  +update()
+  +destroy()
+}
+
+' ---------- Service ----------
+class PesananService {
+  +semua()
+  +buatPesanan()
+  +ubahStatus()
+  +hapus()
+}
+
+' ---------- Enum ----------
+enum StatusPesanan {
+  Diproses
+  Selesai
+  Dibatalkan
+  +label()
+  +statusTujuan()
+  +dapatBerpindahKe()
+  +mengembalikanStokSaatDihapus()
+}
+
+' ---------- Inheritance ----------
+Model <|-- Pelanggan
+Model <|-- Menu
+Model <|-- Pesanan
+
+Controller <|-- PelangganController
+Controller <|-- MenuController
+Controller <|-- PesananController
+
+' ---------- Relasi ----------
+Pelanggan "1" -- "many" Pesanan
+Menu "1" -- "many" Pesanan
+Pesanan --> StatusPesanan : status
+
+PelangganController ..> Pelanggan
+MenuController ..> Menu
+PesananController o-- PesananService
+PesananService ..> Pesanan
+PesananService ..> StatusPesanan
+@enduml

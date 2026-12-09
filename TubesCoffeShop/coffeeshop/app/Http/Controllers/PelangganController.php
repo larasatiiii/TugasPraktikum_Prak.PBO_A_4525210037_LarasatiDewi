@@ -35,15 +35,6 @@ class PelangganController extends Controller
         ], 201);
     }
 
-    public function show(string $id): JsonResponse
-    {
-        $pelanggan = Pelanggan::findOrFail($id);
-
-        return response()->json([
-            'status' => true,
-            'data'   => $pelanggan,
-        ]);
-    }
 
     public function update(Request $request, string $id): JsonResponse
     {

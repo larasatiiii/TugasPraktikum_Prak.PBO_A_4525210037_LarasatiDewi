@@ -1,14 +1,14 @@
-## Tim Pengembang
-
-| Nama | NPM | Kontribusi |
-|------|-----|------------|
-| [Harisa Malfa Liya] | [452521027] | [ERD, ClassDiagram dan PPT] |
-| [Larasati Dewi] | [4525210037] | [Program Laravel dan Laporan] |
-
 # Coffee Shop API
 
 > **Coffee Shop API** adalah REST API yang dibangun dengan framework Laravel 12 dan PHP 8.4 untuk Tugas Besar Praktikum Pemrograman Berorientasi Objek kelas A. API ini berfungsi untuk mengelola menu, pelanggan, dan pesanan di sebuah coffee shop, termasuk menghitung total harga dan menjaga stok. Endpoint API memberikan respons berupa JSON.
 
+---
+## Tim Pengembang
+
+| Nama | NPM | Kontribusi |
+|------|-----|------------|
+| [Harisa Malfa Liya] | [4525210027] | [ERD, ClassDiagram, dan PPT] |
+| [Larasati Dewi] | [4525210037] | [Program Laravel dan README] |
 ---
 
 ## Penjelasan Project
@@ -35,13 +35,13 @@
 
 | No | Syarat | Wujud di project |
 |----|--------|------------------|
-| 1 | Minimal 8 class, satu tanggung jawab | Controller (`MenuController`, `PelangganController`, `PesananController`), Model (`Menu`, `Pelanggan`, `Pesanan`), Seeder, dan Factory |
-| 2 | Inheritance dan composition | Inheritance: controller turunan `Controller`, model turunan `Model`. Composition: belum diterapkan secara khusus (yang ada relasi Eloquent) |
-| 3 | Interface dengan minimal 2 implementasi | Belum diterapkan |
-| 4 | Enum dengan behavior | Belum diterapkan |
-| 5 | Minimal 3 custom exception yang membawa data | Belum diterapkan |
-| 6 | Repository pattern dan DI lewat constructor | Belum diterapkan |
-| 7 | Minimal 8 unit test lulus | Belum terpenuhi: 6 test lulus (1 di `tests/Unit`, 5 di `tests/Feature`) |
+| 1 | Minimal 8 class, satu tanggung jawab | Controller (`MenuController`, `PelangganController`, `PesananController`), Model (`Menu`, `Pelanggan`, `Pesanan`), `PesananService` (logika bisnis), repository (`EloquentMenuRepository`, `EloquentPesananRepository`, `InMemoryMenuRepository`, `InMemoryPesananRepository`), `DatabaseTransactionManager`, `NullTransactionManager`, Factory, dan Seeder |
+| 2 | Inheritance dan composition | Inheritance: controller turunan `Controller`, model turunan `Model`, semua custom exception turunan `CoffeeShopException`. Composition: `PesananService` tersusun dari `MenuRepositoryInterface`, `PesananRepositoryInterface`, dan `TransactionManagerInterface` |
+| 3 | Interface dengan minimal 2 implementasi | `MenuRepositoryInterface` (`EloquentMenuRepository`, `InMemoryMenuRepository`), `PesananRepositoryInterface` (`EloquentPesananRepository`, `InMemoryPesananRepository`), `TransactionManagerInterface` (`DatabaseTransactionManager`, `NullTransactionManager`) |
+| 4 | Enum dengan behavior | `StatusPesanan` (method `label()`, `statusTujuan()`, `dapatBerpindahKe()`, `mengembalikanStokSaatDihapus()`) |
+| 5 | Minimal 3 custom exception yang membawa data | `StokTidakCukupException` (nama menu, stok tersedia, jumlah diminta), `DataTidakDitemukanException` (entitas, id), `StatusPesananTidakValidException` (status asal, status tujuan) |
+| 6 | Repository pattern dan DI lewat constructor | Repository di `app/Repositories`; `PesananController` menerima `PesananService` lewat constructor, dan `PesananService` menerima repository lewat constructor. Binding interface ke implementasi ada di `AppServiceProvider` |
+| 7 | Minimal 8 unit test lulus | 18 test lulus (13 di `tests/Unit`, sisanya di `tests/Feature`) |
 | 8 | Class diagram (PlantUML) dan ERD | Di bawah; sumber PlantUML di `docs/diagram/` |
 
 ---
@@ -159,7 +159,7 @@ Contoh diambil dengan `APP_DEBUG=false`.
 |---------|----------------|-------|
 | Data tidak ditemukan | PATCH `http://localhost:8000/api/menu/update/999`<br>Body: `{"harga":1}` | **404** `{"message":"No query results for model [App\\Models\\Menu] 999"}` |
 | Validasi gagal | POST `http://localhost:8000/api/menu/create`<br>Body: `{}` | **422** `{"message":"The kode menu field is required. (and 4 more errors)","errors":{"kode_menu":["The kode menu field is required."],"nama_menu":["The nama menu field is required."],"kategori":["The kategori field is required."],"harga":["The harga field is required."],"stok":["The stok field is required."]}}` |
-| Stok tidak mencukupi | POST `http://localhost:8000/api/pesanan/create`<br>Body: `{"id_pelanggan":1,"id_menu":1,"jumlah":999,"tanggal_pesan":"2026-12-08"}` | **422** `{"status":false,"message":"Stok menu tidak mencukupi"}` |
+| Stok tidak mencukupi | POST `http://localhost:8000/api/pesanan/create`<br>Body: `{"id_pelanggan":1,"id_menu":1,"jumlah":999,"tanggal_pesan":"2026-12-08"}` |**422** `{"status":false,"message":"Stok menu tidak mencukupi","data":{"menu":"Espresso","stok_tersedia":28,"jumlah_diminta":999}}`` |
 
 ---
 

@@ -38,15 +38,6 @@ class MenuController extends Controller
         ], 201);
     }
 
-    public function show(string $id): JsonResponse
-    {
-        $menu = Menu::findOrFail($id);
-
-        return response()->json([
-            'status' => true,
-            'data'   => $menu,
-        ]);
-    }
 
    public function update(Request $request, string $id): JsonResponse
     {

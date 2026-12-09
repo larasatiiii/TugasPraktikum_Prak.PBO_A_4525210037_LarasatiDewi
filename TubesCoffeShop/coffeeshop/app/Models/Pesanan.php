@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StatusPesanan;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -22,6 +23,7 @@ class Pesanan extends Model
         'jumlah'        => 'integer',
         'total_harga'   => 'integer',
         'tanggal_pesan' => 'date',
+        'status'        => StatusPesanan::class,
     ];
 
     // Relasi ke tabel pelanggan
